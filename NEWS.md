@@ -2,6 +2,7 @@
 
 - Added a `type` argument to be consistent with parsnip. Defaults to `NULL`, which will produce all prediction types. 
 - Dropped the `dplyr`/`purrr::map_dfr` dependency from `sample_indicies()`'s internal proportional stratified downsampling: the group-by/nest/slice-sample pipeline is now `split()` + base R sampling, and `dplyr::ntile()` is replaced by an equivalent rank-based formula. `dplyr` removed from `Imports` entirely (no other call sites).
+- Dropped the remaining `purrr` dependency (`map2()`/`map2_lgl()` in the three `control_tab_*` print methods) in favor of `basetable::traverse()` and base R `vapply()`. `purrr` removed from `Imports` entirely.
 
 # tabpfn 0.2.0
 

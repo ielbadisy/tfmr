@@ -97,11 +97,12 @@ print.control_tab_pfn <- function(x, ...) {
   defaults <- control_tab_pfn()
   common <- intersect(names(x), names(defaults))
   extra <- setdiff(names(x), names(defaults))
-  non_default_common <- purrr::map2_lgl(
-    x[common],
-    defaults[common],
-    ~ !identical(.x, .y)
+  non_default_common <- vapply(
+    seq_along(common),
+    function(i) !identical(x[common][[i]], defaults[common][[i]]),
+    logical(1)
   )
+  names(non_default_common) <- common
   non_default <- c(
     non_default_common,
     stats::setNames(rep(TRUE, length(extra)), extra)
@@ -112,10 +113,9 @@ print.control_tab_pfn <- function(x, ...) {
     cat("\n")
     cli::cli_inform("non-default arguments:")
     xsub <- x[non_default]
-    lst <- purrr::map2(
-      names(xsub),
-      xsub,
-      ~ cli::format_inline("{.arg {.x}}: {.val {.y}}")
+    lst <- basetable::traverse(
+      list(names(xsub), xsub),
+      function(nm, val) cli::format_inline("{.arg {nm}}: {.val {val}}")
     )
     names(lst) <- rep("*", length(lst))
     cli::cli_bullets(lst)

@@ -194,10 +194,9 @@ control_tab_fm <- function(
 print.control_tab_fm <- function(x, ...) {
   cli::cli_inform("control object for {.fn tab_fm}")
   cat("\n")
-  lst <- purrr::map2(
-    names(x),
-    x,
-    ~ cli::format_inline("{.arg {.x}}: {.val {.y}}")
+  lst <- basetable::traverse(
+    list(names(x), x),
+    function(nm, val) cli::format_inline("{.arg {nm}}: {.val {val}}")
   )
   names(lst) <- rep("*", length(lst))
   cli::cli_bullets(lst)
