@@ -1,6 +1,6 @@
 Package: tfmr
 Title: Foundation Model Wrappers for Tabular Data in R
-Version: 0.2.0.9000
+Version: 0.2.1.9000
 Authors@R: c(
     person("Max", "Kuhn", , "max@posit.co", role = "aut",
            comment = c(ORCID = "0000-0003-2402-136X")),
@@ -18,7 +18,6 @@ Depends:
     R (>= 4.1.0)
 Imports: 
     cli,
-    dplyr,
     generics,
     hardhat,
     purrr,

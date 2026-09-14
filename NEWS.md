@@ -1,6 +1,7 @@
 # tabpfn (development version)
 
 - Added a `type` argument to be consistent with parsnip. Defaults to `NULL`, which will produce all prediction types. 
+- Dropped the `dplyr`/`purrr::map_dfr` dependency from `sample_indicies()`'s internal proportional stratified downsampling: the group-by/nest/slice-sample pipeline is now `split()` + base R sampling, and `dplyr::ntile()` is replaced by an equivalent rank-based formula. `dplyr` removed from `Imports` entirely (no other call sites).
 
 # tabpfn 0.2.0
 

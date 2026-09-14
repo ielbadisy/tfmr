@@ -124,43 +124,29 @@ sample_indicies <- function(molded, size_limit = row_limits) {
     return(integer(0))
   }
 
-  dat <-
-    molded$outcomes |>
-    dplyr::mutate(.row_order = dplyr::row_number()) |>
-    rlang::set_names(c("outcome", ".row_order"))
+  outcome <- molded$outcomes[[1]]
+  row_order <- seq_len(num_rows)
 
-  is_factor <- is.factor(dat$outcome)
-
-  if (is_factor) {
-    data_subset <-
-      dat |>
-      dplyr::group_by(outcome) |>
-      dplyr::group_nest(keep = TRUE) |>
-      dplyr::mutate(
-        size = purrr::map_int(data, nrow),
-        sample_prop = size / num_rows,
-        sample_num = ceiling(sample_prop * size_limit),
-        data = purrr::map2(data, sample_num, ~ dplyr::slice_sample(.x, n = .y))
-      )
+  if (is.factor(outcome)) {
+    group <- outcome
   } else {
-    data_subset <-
-      dat |>
-      dplyr::mutate(quantile = dplyr::ntile(outcome, n = 4)) |>
-      dplyr::group_by(quantile) |>
-      dplyr::group_nest(keep = TRUE) |>
-      dplyr::mutate(
-        size = purrr::map_int(data, nrow),
-        sample_prop = size / num_rows,
-        sample_num = ceiling(sample_prop * size_limit),
-        data = purrr::map2(data, sample_num, ~ dplyr::slice_sample(.x, n = .y))
-      )
+    # dplyr::ntile(outcome, n = 4) equivalent: rank-based split into 4 groups
+    # as evenly sized as possible.
+    rnk <- rank(outcome, ties.method = "first")
+    group <- floor((rnk - 1) * 4 / num_rows) + 1L
   }
 
-  purrr::map_dfr(data_subset$data, ~.x) |>
-    dplyr::arrange(.row_order) |>
-    dplyr::select(.row_order) |>
-    dplyr::slice(1:size_limit) |>
-    purrr::pluck(".row_order")
+  # Proportional stratified sampling: sample ceiling(group_size / num_rows *
+  # size_limit) rows from each group (factor level, or quantile bin for a
+  # continuous outcome), without replacement.
+  groups <- split(row_order, group)
+  sampled <- lapply(groups, function(idx) {
+    n <- ceiling(length(idx) / num_rows * size_limit)
+    idx[sample.int(length(idx), min(n, length(idx)))]
+  })
+
+  keep <- sort(unlist(sampled, use.names = FALSE))
+  keep[seq_len(min(size_limit, length(keep)))]
 }
 
 #' Check the Python package installation
